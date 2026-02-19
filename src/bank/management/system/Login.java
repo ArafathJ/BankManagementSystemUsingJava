@@ -5,6 +5,9 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.Arrays;
 
 public class Login extends JFrame implements ActionListener {
 
@@ -114,6 +117,7 @@ public class Login extends JFrame implements ActionListener {
         setLayout(null);// by default JFrame provides BorderLayout so, I am ignoring it
         setSize(850, 480);
         setLocation(450, 200);
+        setUndecorated(true);
         setVisible(true);
     }
 
@@ -123,7 +127,28 @@ public class Login extends JFrame implements ActionListener {
         Object eventSource = e.getSource();
         if(eventSource == signInButton){
 
+            DBConnection dbConnection = new DBConnection();
+            String cardno = (String)textFieldForCardNumber.getText();
+            String  pin = passwordFieldForPinNumber.getText();
+            String query = "select * from login where card_number = '"+cardno+"' and pin = '"+pin+"'";
+
+            try {
+                ResultSet resultSet = dbConnection.statement.executeQuery(query);
+                if(resultSet.next()){
+                    setVisible(false);
+                    new Home(pin);
+                }else{
+                    JOptionPane.showMessageDialog(null, "Incorrect Card Number or PIN");
+                }
+            } catch (SQLException ex) {
+                throw new RuntimeException(ex);
+            }
+
+
         }else if(eventSource == signUpButton){
+
+            setVisible(false);
+            new SignUp();
 
         }else if(eventSource == clearButton){
             textFieldForCardNumber.setText("");
